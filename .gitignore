@@ -1,0 +1,16 @@
+# Claves: nunca se suben
+*.key
+.env.local
+.env.*.local
+
+# Se generan solos
+node_modules/
+dist/
+dist-ssr/
+*.zip
+*.skill
+
+# Sistema y herramientas
+Thumbs.db
+desktop.ini
+.DS_Store

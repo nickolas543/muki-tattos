@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Muki Tattoo · Estudio de tatuajes</title>
+  <meta name="description" content="Muki Tattoo, estudio de tatuajes. Diseños propios dibujados a mano, servicio a domicilio y técnica cuidada. Reserva tu turno.">
+  <meta name="theme-color" content="#0f0d0c">
+  <!-- Íconos: pestaña del navegador y acceso directo en el celular -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icono-512.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- Vista previa al compartir el link (WhatsApp, Facebook, Instagram, Discord, X).
+       VITE_SITE_URL (en .env) es la dirección pública del sitio: las redes necesitan la imagen con dirección completa. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Muki Tattoo">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:title" content="Muki Tattoo · Estudio de tatuajes">
+  <meta property="og:description" content="Diseños propios dibujados a mano, servicio a domicilio y técnica cuidada. Reserva tu turno por WhatsApp.">
+  <meta property="og:url" content="%VITE_SITE_URL%/">
+  <meta property="og:image" content="%VITE_SITE_URL%/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo de Muki Tattoo sobre una mano con guante sosteniendo una máquina de tatuar">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Muki Tattoo · Estudio de tatuajes">
+  <meta name="twitter:description" content="Diseños propios dibujados a mano, servicio a domicilio y técnica cuidada. Reserva tu turno por WhatsApp.">
+  <meta name="twitter:image" content="%VITE_SITE_URL%/compartir.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..500;1,9..144,400..500&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Letras del logo (MUKI TATTOO) y del lema final (TINTA, OFICIO Y PACIENCIA.): solo esos caracteres, pesa casi nada -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&text=MUKITAONFCYPE%2C.%20&display=swap" rel="stylesheet">
+  <!--img-preconnect-->
+  <link rel="preload" as="image" href="%VITE_IMG_BASE%portada-fondo.webp" media="not all and (max-width: 760px) and (max-aspect-ratio: 3/4)" fetchpriority="high">
+  <link rel="preload" as="image" href="%VITE_IMG_BASE%cel/portada-fondo.webp" media="(max-width: 760px) and (max-aspect-ratio: 3/4)" fetchpriority="high">
+  <link rel="preload" as="image" href="%VITE_IMG_BASE%portada-mano.webp" media="not all and (max-width: 760px) and (max-aspect-ratio: 3/4)" fetchpriority="high">
+  <link rel="preload" as="image" href="%VITE_IMG_BASE%cel/portada-mano.webp" media="(max-width: 760px) and (max-aspect-ratio: 3/4)" fetchpriority="high">
+  <link rel="preload" as="image" href="%VITE_IMG_BASE%logo-mk.webp">
+</head>
+<body>
+  <div id="root"><!--app--></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

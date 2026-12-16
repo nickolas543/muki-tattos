@@ -1,0 +1,1272 @@
+/* Muki Tattoo · landing con scroll en capas */
+
+:root {
+  --carbon: #0f0d0c;
+  --carbon-2: #1a1715;
+  --carbon-3: #27231f;
+  --oxblood: #2f2a26;
+  --oxblood-2: #3e3833;
+  --brass: #a39a8d;
+  --brass-2: #ddd4c6;
+  /* Oro viejo: el único color de acento. Mate (sin brillo metálico) y en poca cantidad: botón principal,
+     estrella, textos chiquitos sobre los títulos, barra de progreso y bordes al pasar el mouse.
+     Es el mismo tono cálido de la luz de las fotos, así todo combina */
+  --ink: #d1b27d;
+  --ink-hover: #e2c898;
+  --ink-deep: #8c7040;
+  --on-ink: #1c1509;
+  --bone: #eee8dd;
+  --bone-dim: #bcb4a7;
+  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html { background: var(--carbon); color: var(--bone); }
+body {
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; }
+button { font: inherit; color: inherit; }
+em { font-style: italic; }
+
+#track { width: 1px; height: 1500vh; }
+
+/* ---------- Escenario fijo ---------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--carbon);
+  isolation: isolate;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--carbon);
+}
+.scene.off { display: none; }
+
+#s1 { z-index: 1; }
+#s2 { z-index: 2; }
+#s3 { z-index: 3; }
+#s4 { z-index: 4; }
+#art { z-index: 5; }
+#gal { z-index: 6; }
+#faq { z-index: 7; }
+#s6 { z-index: 8; }
+
+/* Cada capa tiene 8 % de sobrante por lado para que el movimiento nunca muestre bordes */
+.layer {
+  position: absolute;
+  top: -8%;
+  left: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#s1-mano { object-position: 50% 50%; transform-origin: 50% 42%; }
+#s1-near { object-position: 50% 100%; transform-origin: 50% 100%; }
+#s2-bg   { object-position: 70% 50%; }
+#s2-mid  { object-position: 88% 100%; transform-origin: 80% 100%; }
+#s2-near { object-position: 0 0; transform-origin: 0 0; }
+#s3-bg   { object-position: 30% 50%; }
+#s3-near { object-position: 0 100%; transform-origin: 0 100%; }
+#s4-bg   { object-position: 50% 70%; }
+#s4-near { object-position: 75% 75%; transform-origin: 80% 90%; }
+#s6-near { object-position: 50% 50%; }
+
+/* Halo de luz de la portada: refuerza la luz del fondo detrás de la mano */
+.glow {
+  pointer-events: none;
+  background: radial-gradient(ellipse 26% 32% at 50% 46%, rgba(255,222,170,.14), rgba(255,214,160,.05) 55%, transparent 100%);
+  opacity: .85;
+}
+
+/* Canvas de partículas ambientales */
+.ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 15;
+  pointer-events: none;
+}
+
+/* Velos para que el texto se lea */
+.shade { position: absolute; inset: 0; pointer-events: none; }
+.shade-top    { background: linear-gradient(180deg, rgba(15,13,12,.72) 0%, rgba(15,13,12,.25) 38%, transparent 60%); }
+.shade-left   { background: linear-gradient(90deg, rgba(15,13,12,.78) 0%, rgba(15,13,12,.35) 38%, transparent 60%); }
+.shade-right  { background: linear-gradient(270deg, rgba(15,13,12,.72) 0%, rgba(15,13,12,.3) 38%, transparent 60%); }
+.shade-right.strong { background: linear-gradient(270deg, rgba(15,13,12,.88) 0%, rgba(15,13,12,.6) 34%, transparent 62%); }
+.shade-center { background: radial-gradient(ellipse 46% 42% at 50% 50%, rgba(15,13,12,.78) 0%, rgba(15,13,12,.45) 55%, transparent 100%); }
+.shade-center.soft { background: radial-gradient(ellipse 50% 44% at 50% 50%, rgba(15,13,12,.7) 0%, rgba(15,13,12,.36) 58%, transparent 100%); }
+/* En celular el texto ocupa casi todo el ancho: la sombra se estira para cubrirlo */
+@media (max-aspect-ratio: 3/4) {
+  .shade-center.soft { background: radial-gradient(ellipse 90% 34% at 50% 46%, rgba(15,13,12,.68) 0%, rgba(15,13,12,.35) 60%, transparent 100%); }
+}
+
+/* ---------- Tipografía ---------- */
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: clamp(.68rem, min(.9vw, 1.6dvh), .82rem);
+  font-weight: 600;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Portada: MUKI [monograma] TATTOO centrado sobre la mano, como en el logo */
+.hero {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.hero-logo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+}
+/* El logo completo (portada y final). Tres columnas: las palabras se reparten a los costados y el
+   monograma queda justo en el centro (sobre la aguja y el texto de abajo), aunque MUKI sea más corta que TATTOO */
+.hero-logo, .logo-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(1rem, 3.4vw, 3.6rem);
+  font-family: "Cinzel", var(--serif);
+  font-weight: 500;
+  font-size: clamp(.95rem, min(2.1vw, 3.7dvh), 2.15rem);
+  line-height: 1;
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  color: #f3eee5;
+  text-shadow: 0 2px 18px rgba(0,0,0,.65);
+}
+/* El espaciado deja aire después de la última letra: se compensa para que quede centrado */
+.hl-word { margin-right: -.42em; }
+.hl-word:first-child { justify-self: end; }
+.hl-word:last-child { justify-self: start; }
+/* El espaciado entre letras también deja aire al final de "ESTUDIO DE TATUAJES": se compensa para centrarlo */
+.hero-foot .eyebrow { padding-left: .32em; }
+.hl-mark { position: relative; height: clamp(7rem, min(17vw, 31dvh), 17rem); }
+.hl-mark img { height: 100%; width: auto; filter: drop-shadow(0 6px 26px rgba(0,0,0,.6)); }
+.hl-shine {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+  background: linear-gradient(100deg, transparent 42%, rgba(255,248,236,.95) 50%, transparent 58%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  opacity: 0;
+}
+.hero-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4.5dvh;
+  text-align: center;
+  padding: 0 6vw;
+  text-shadow: 0 1px 14px rgba(0,0,0,.85);
+}
+.hero-sub {
+  margin: 1.2dvh auto 0;
+  max-width: 34rem;
+  font-size: clamp(.95rem, min(1.3vw, 2.3dvh), 1.2rem);
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+.hero > * { animation: rise 1.4s cubic-bezier(.2,.7,.2,1) both; }
+.hero > :nth-child(2) { animation-delay: .15s; }
+.hero > :nth-child(3) { animation-delay: .35s; }
+@keyframes rise { from { opacity: 0; transform: translateY(2.2rem); } to { opacity: 1; transform: none; } }
+
+.copy {
+  position: absolute;
+  z-index: 4;
+  max-width: min(32rem, 40vw);
+  will-change: transform, opacity;
+}
+.copy h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-variation-settings: "opsz" 144;
+  font-size: clamp(2.4rem, min(5.4vw, 9.5dvh), 5.6rem);
+  line-height: .98;
+  letter-spacing: -.015em;
+  margin-top: 1.6dvh;
+  text-wrap: balance;
+}
+.copy h2 em { color: var(--ink); }
+.copy > p:not(.eyebrow) {
+  margin-top: 2.6dvh;
+  font-size: clamp(1rem, min(1.2vw, 2.2dvh), 1.18rem);
+  line-height: 1.6;
+  color: var(--bone-dim);
+  max-width: 30rem;
+}
+
+.pos-left    { left: 7vw; bottom: 11dvh; }
+.pos-right   { right: 7vw; top: 50%; translate: 0 -50%; }
+.pos-topleft { left: 7vw; top: 14dvh; }
+.pos-center  { left: 50%; top: 50%; translate: -50% -50%; text-align: center; max-width: min(46rem, 86vw); }
+.pos-center h2 { font-size: clamp(2.6rem, min(6.4vw, 11dvh), 6.6rem); }
+
+/* Final: logo, línea con estrella y lema, como en la referencia */
+.copy.final { width: min(56rem, 92vw); max-width: none; }
+/* Pisa el estilo de los títulos de las otras escenas: acá el título es el logo */
+.copy.final h2.logo-row {
+  margin: 0;
+  font-family: "Cinzel", var(--serif);
+  font-weight: 500;
+  font-variation-settings: normal;
+  font-size: clamp(1.1rem, min(2.6vw, 4.5dvh), 2.6rem);
+  line-height: 1;
+  letter-spacing: .42em;
+  text-wrap: nowrap;
+  color: #faf6ef;
+  /* Sombra en capas: un borde oscuro fino que recorta cada letra y un halo amplio que la despega del tatuaje */
+  text-shadow: 0 1px 2px rgba(15,13,12,.95), 0 0 20px rgba(15,13,12,.9), 0 0 46px rgba(15,13,12,.6);
+}
+#s6-near { opacity: .55; }
+.final .hl-mark { height: clamp(7rem, min(18vw, 31dvh), 18rem); }
+.final .hl-mark img { filter: drop-shadow(0 2px 3px rgba(15,13,12,.8)) drop-shadow(0 8px 34px rgba(15,13,12,.85)); }
+.divider {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  margin: 3.2dvh auto 0;
+  width: min(48rem, 84vw);
+  color: #ece5d9;
+}
+.divider::before, .divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(238,232,221,.75));
+}
+.divider::after { background: linear-gradient(270deg, transparent, rgba(238,232,221,.75)); }
+.divider svg { width: 1.6rem; height: 1.6rem; fill: var(--ink); filter: drop-shadow(0 0 10px rgba(209,178,125,.35)); }
+.copy.final > .lema {
+  max-width: none;
+  line-height: 1.4;
+  margin-top: 3.4dvh;
+  padding-left: .38em; /* compensa el espaciado final para que quede centrado */
+  font-family: "Cinzel", var(--serif);
+  font-weight: 500;
+  font-size: clamp(.95rem, min(1.85vw, 3.1dvh), 1.65rem);
+  letter-spacing: .38em;
+  text-transform: uppercase;
+  color: #faf6ef;
+  /* La espalda en color tiene mucho detalle detrás: una sombra suave despega la frase del tatuaje */
+  text-shadow: 0 1px 2px rgba(15,13,12,.95), 0 0 18px rgba(15,13,12,.9), 0 0 40px rgba(15,13,12,.6);
+}
+.final .actions { margin-top: 4.5dvh; }
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 3dvh 0 3.4dvh;
+  display: grid;
+  gap: 1.6dvh;
+  font-size: clamp(.98rem, min(1.15vw, 2.1dvh), 1.12rem);
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+.steps li { position: relative; padding-left: 1.6rem; }
+.steps li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .55em;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--brass);
+  box-shadow: 0 0 0 4px rgba(170,162,150,.18);
+}
+.steps strong { color: var(--bone); font-weight: 600; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .8rem;
+  margin-top: 4dvh;
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .72rem 1.25rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--sans);
+  font-size: .9rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .25s, border-color .25s, color .25s, transform .25s;
+}
+.btn:hover { background: var(--ink-hover); border-color: var(--ink-hover); color: var(--on-ink); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.btn.ghost { background: rgba(22,19,17,.35); border-color: rgba(238,232,221,.45); color: var(--bone); backdrop-filter: blur(6px); }
+.btn.ghost:hover { background: rgba(42,38,34,.7); border-color: var(--ink); }
+.btn.big { padding: .95rem 1.7rem; font-size: 1rem; }
+.btn.full { width: 100%; }
+
+/* ---------- Encabezado ---------- */
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem clamp(1rem, 4vw, 3rem);
+  background: linear-gradient(180deg, rgba(15,13,12,.82), rgba(15,13,12,0));
+  transform: translateY(-110%);
+  opacity: 0;
+  transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .6s;
+}
+.topbar.show { transform: none; opacity: 1; }
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  font-family: "Cinzel", var(--serif);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--bone);
+  text-decoration: none;
+}
+.wordmark span { white-space: nowrap; }
+.wm-mark { height: 2rem; width: auto; }
+/* En celulares angostos queda solo el monograma: el nombre ya está grande en la portada */
+@media (max-width: 520px) { .wordmark span { display: none; } }
+.topnav { display: flex; align-items: center; gap: .6rem; }
+
+/* Botoncito para apagar / prender las animaciones: discreto, al lado de "Reservar turno" */
+.motion-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  border: 1px solid rgba(226,218,205,.28);
+  border-radius: 50%;
+  background: rgba(22,19,17,.3);
+  color: var(--bone-dim);
+  opacity: .72;
+  cursor: pointer;
+  transition: opacity .25s, border-color .25s, background .25s;
+}
+.motion-toggle:hover { opacity: 1; border-color: var(--ink); background: rgba(42,38,34,.6); }
+.motion-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; opacity: 1; }
+.motion-toggle svg { width: 1rem; height: 1rem; overflow: visible; }
+.motion-toggle .mt-star { fill: currentColor; }
+.motion-toggle .mt-slash { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; fill: none; opacity: 0; }
+.motion-toggle[aria-pressed="false"] .mt-star { opacity: .45; }
+.motion-toggle[aria-pressed="false"] .mt-slash { opacity: 1; }
+
+/* WhatsApp e Instagram: redondos, del mismo alto que los botones y con el borde de "Trabajos" */
+.social-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgba(238,232,221,.45);
+  border-radius: 50%;
+  background: rgba(22,19,17,.35);
+  color: var(--bone);
+  backdrop-filter: blur(6px);
+  transition: color .25s, border-color .25s, background .25s, transform .25s;
+}
+.social-btn:hover { color: var(--ink); border-color: var(--ink); background: rgba(42,38,34,.7); }
+.social-btn:active { transform: translateY(1px); }
+.social-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.motion-toast {
+  position: absolute;
+  top: calc(100% - .35rem);
+  right: clamp(1rem, 4vw, 3rem);
+  padding: .4rem .75rem;
+  border-radius: 999px;
+  background: rgba(22,19,17,.85);
+  border: 1px solid rgba(226,218,205,.25);
+  color: var(--bone-dim);
+  font-size: .75rem;
+  letter-spacing: .02em;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+.motion-toast.on { opacity: 1; transform: none; }
+.rm .ambient { display: none; }
+
+
+/* ---------- Galería ---------- */
+
+.gallery {
+  background:
+    radial-gradient(ellipse 70% 60% at 20% 30%, rgba(68,61,54,.35), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 90% 90%, rgba(170,162,150,.12), transparent 70%),
+    var(--carbon);
+  box-shadow: 0 -40px 80px rgba(8,7,6,.7);
+  will-change: transform;
+}
+.strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  width: max-content;
+  padding: 0 8vw;
+  will-change: transform;
+}
+.gal-intro { flex: 0 0 min(28rem, 78vw); }
+.gal-intro h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-variation-settings: "opsz" 144;
+  font-size: clamp(3rem, min(8vw, 14dvh), 8.5rem);
+  line-height: .9;
+  letter-spacing: -.02em;
+  margin-top: 1.6dvh;
+}
+.gal-intro p:not(.eyebrow) { margin-top: 2.4dvh; color: var(--bone-dim); line-height: 1.6; max-width: 24rem; }
+
+.card {
+  flex: 0 0 auto;
+  width: min(46dvh, 74vw);
+}
+.card:nth-of-type(odd)  { margin-bottom: 9dvh; }
+.card:nth-of-type(even) { margin-top: 9dvh; }
+.card-btn {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 1px solid rgba(226,218,205,.25);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--carbon-2);
+  cursor: zoom-in;
+  box-shadow: 0 30px 60px -20px rgba(8,7,6,.8);
+  transition: border-color .3s;
+}
+.card-btn:hover { border-color: var(--ink); }
+.card-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.card-btn img {
+  width: 118%;
+  height: 100%;
+  margin-left: -9%;
+  object-fit: cover;
+  will-change: transform;
+  transition: filter .4s;
+  filter: saturate(.9);
+}
+.card-btn:hover img { filter: saturate(1.05); }
+.card figcaption {
+  margin-top: 1rem;
+  font-size: .78rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+
+/* ---------- Quién tatúa ---------- */
+
+.art-glow {
+  background:
+    radial-gradient(ellipse 42% 55% at 28% 50%, rgba(209,178,125,.13), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 85% 40%, rgba(68,61,54,.3), transparent 70%);
+}
+/* Monograma gigante y casi invisible detrás del cuadro: marca de agua */
+.art-mark {
+  position: absolute;
+  left: 4vw;
+  top: 50%;
+  height: 92dvh;
+  width: auto;
+  margin-top: -46dvh;
+  opacity: .05;
+  pointer-events: none;
+  will-change: transform;
+}
+/* El cuadro: foto con marco fino y su epígrafe, como una lámina colgada */
+.art-photo {
+  position: absolute;
+  left: 11vw;
+  top: 50%;
+  translate: 0 -50%;
+  height: min(66dvh, 52vw);
+  aspect-ratio: 4 / 5.4;
+  display: flex;
+  flex-direction: column;
+  padding: .7rem .7rem 0;
+  background: var(--carbon-2);
+  border: 1px solid rgba(209,178,125,.35);
+  box-shadow: 0 40px 80px -24px rgba(8,7,6,.9), 0 0 0 6px rgba(15,13,12,.6);
+  will-change: transform;
+}
+.art-photo img { flex: 1; min-height: 0; width: 100%; object-fit: cover; }
+.art-photo figcaption {
+  padding: .75rem 0 .8rem;
+  font-size: .7rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+/* Varios párrafos seguidos: más juntos entre sí que el primero del título */
+.copy > p.art-p + p.art-p { margin-top: 1.4dvh; }
+.artist .copy { max-width: min(34rem, 42vw); }
+.tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2.6dvh; list-style: none; padding: 0; }
+.tags li {
+  padding: .38rem .8rem;
+  border: 1px solid rgba(209,178,125,.38);
+  border-radius: 999px;
+  font-size: .78rem;
+  letter-spacing: .04em;
+  color: var(--bone);
+}
+.copy > p.firma {
+  margin-top: 2.4dvh;
+  font-family: "Cinzel", var(--serif);
+  font-size: 1.05rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* ---------- Preguntas frecuentes ---------- */
+
+.faq-glow {
+  background:
+    radial-gradient(ellipse 40% 50% at 22% 45%, rgba(209,178,125,.1), transparent 70%),
+    radial-gradient(ellipse 60% 70% at 80% 60%, rgba(68,61,54,.28), transparent 70%);
+}
+.faq-inner {
+  position: absolute;
+  z-index: 4;
+  left: 8vw;
+  right: 8vw;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 6vw;
+  align-items: center;
+  will-change: transform, opacity;
+}
+.faq-head h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-variation-settings: "opsz" 144;
+  font-size: clamp(2.6rem, min(5.4vw, 10dvh), 5.6rem);
+  line-height: .95;
+  letter-spacing: -.015em;
+  margin-top: 1.6dvh;
+}
+.faq-head h2 em { color: var(--ink); }
+.faq-text { margin-top: 2.6dvh; max-width: 24rem; line-height: 1.6; color: var(--bone-dim); }
+.faq-head .btn { margin-top: 3dvh; }
+.faq-list { border-top: 1px solid rgba(238,232,221,.14); }
+.faq-list details { border-bottom: 1px solid rgba(238,232,221,.14); }
+.faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(.8rem, 2.1dvh, 1.2rem) 0;
+  font-family: var(--serif);
+  font-size: clamp(1.05rem, min(1.5vw, 2.7dvh), 1.4rem);
+  color: var(--bone);
+  cursor: pointer;
+  list-style: none;
+  transition: color .25s;
+}
+.faq-list summary::-webkit-details-marker { display: none; }
+/* Un "+" fino que gira y queda como "×" cuando la respuesta está abierta */
+.faq-list summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: .8rem;
+  height: .8rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  color: var(--ink);
+  transition: rotate .3s;
+}
+.faq-list details[open] summary { color: var(--ink); }
+.faq-list details[open] summary::after { rotate: 45deg; }
+.faq-list summary:hover { color: var(--ink); }
+.faq-list summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.faq-list details p {
+  padding: 0 2.5rem clamp(.9rem, 2.2dvh, 1.3rem) 0;
+  max-width: 40rem;
+  font-size: clamp(.95rem, min(1.1vw, 2.1dvh), 1.05rem);
+  line-height: 1.6;
+  color: var(--bone-dim);
+}
+
+/* ---------- Indicador de secciones ---------- */
+
+.secnav {
+  position: fixed;
+  right: clamp(.5rem, 1.4vw, 1.5rem);
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 55;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .6s;
+}
+.secnav.show { opacity: 1; pointer-events: auto; }
+.secnav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+.secnav button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: .42rem .35rem;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  cursor: pointer;
+}
+.sn-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(238,232,221,.38);
+  box-shadow: 0 0 0 0 rgba(209,178,125,0);
+  transition: background .3s, scale .3s, box-shadow .3s;
+}
+/* El nombre flota a la izquierda del punto sin ocupar lugar: los puntos quedan en una columna recta */
+.sn-label {
+  position: absolute;
+  right: calc(100% + .1rem);
+  top: 50%;
+  margin-top: -.5em;
+  line-height: 1;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(15,13,12,.95), 0 0 2px rgba(15,13,12,.9);
+  opacity: 0;
+  translate: 6px 0;
+  transition: opacity .3s, translate .3s;
+  pointer-events: none;
+}
+.sn-num { color: var(--ink); margin-right: .6em; }
+.secnav button:hover .sn-dot { background: var(--bone); }
+.secnav button[aria-current] .sn-dot { background: var(--ink); scale: 1.45; box-shadow: 0 0 0 4px rgba(209,178,125,.18); }
+/* El nombre aparece al pasar el mouse, al navegar con teclado y un momento al cambiar de sección */
+.secnav button:hover .sn-label,
+.secnav button:focus-visible .sn-label,
+.secnav.flash button[aria-current] .sn-label { opacity: 1; translate: 0 0; }
+.secnav button:focus-visible { outline: none; }
+.secnav button:focus-visible .sn-dot { box-shadow: 0 0 0 3px var(--ink); }
+
+/* ---------- Pie ---------- */
+
+.foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem 2.2rem;
+  padding: 1.2rem 1rem calc(1.2rem + env(safe-area-inset-bottom));
+  font-size: .78rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  background: linear-gradient(0deg, rgba(15,13,12,.85), transparent);
+}
+
+/* ---------- Capas de acabado ---------- */
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 50%, transparent 58%, rgba(10,8,7,.42) 100%);
+}
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  pointer-events: none;
+  opacity: .1;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  z-index: 61;
+  pointer-events: none;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* ---------- Diálogos ---------- */
+
+.dlg {
+  margin: auto; /* el reset "* { margin: 0 }" lo pegaba arriba a la izquierda */
+  border: 1px solid rgba(226,218,205,.35);
+  border-radius: 10px;
+  padding: 0;
+  background: var(--carbon-2);
+  color: var(--bone);
+  width: min(32rem, 92vw);
+  max-height: 92dvh;
+  box-shadow: 0 40px 100px -20px rgba(8,7,6,.9);
+}
+.dlg::backdrop { background: rgba(15,13,12,.7); backdrop-filter: blur(6px); }
+.dlg[open] { animation: pop .35s cubic-bezier(.2,.7,.2,1); }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.dlg-body { position: relative; padding: 2rem 1.8rem 1.8rem; display: grid; gap: 1rem; }
+.dlg h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.05;
+  margin-bottom: .4rem;
+}
+.dlg label { display: grid; gap: .4rem; font-size: .85rem; font-weight: 600; color: var(--bone-dim); }
+.dlg input, .dlg textarea, .dlg select {
+  font: inherit;
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--bone);
+  background: var(--carbon);
+  border: 1px solid var(--carbon-3);
+  border-radius: 6px;
+  padding: .7rem .8rem;
+  width: 100%;
+  resize: vertical;
+}
+.dlg input:focus, .dlg textarea:focus, .dlg select:focus { outline: none; border-color: var(--ink); }
+.dlg .row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.dlg-close {
+  position: absolute;
+  top: .6rem;
+  right: .7rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--bone-dim);
+  cursor: pointer;
+  z-index: 2;
+}
+.dlg-close:hover { background: var(--carbon-3); color: var(--bone); }
+.dlg-note { font-size: .88rem; color: var(--bone-dim); display: grid; gap: .6rem; }
+.dlg-note[hidden] { display: none; }
+
+/* ---------- Diálogo de reserva ---------- */
+
+.dlg.booking {
+  width: min(58rem, 94vw);
+  max-height: 94dvh;
+  overflow: hidden;
+  border-color: rgba(226,218,205,.28);
+  background: var(--carbon-2);
+}
+.bk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  max-height: 94dvh;
+}
+
+.bk-art { position: relative; overflow: hidden; min-height: 100%; }
+.bk-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 28% 50%;
+  filter: saturate(.85) brightness(.8);
+  transform: scale(1.06);
+  animation: bk-drift 14s ease-out both;
+}
+@keyframes bk-drift { from { transform: scale(1.16) translateY(2%); } }
+.bk-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(22,19,17,.1) 0%, rgba(22,19,17,.35) 45%, rgba(22,19,17,.92) 100%),
+    linear-gradient(90deg, transparent 70%, rgba(30,27,24,.9) 100%);
+}
+.bk-art-copy {
+  position: absolute;
+  left: 1.8rem;
+  right: 1.8rem;
+  bottom: 1.8rem;
+  z-index: 1;
+}
+.bk-quote {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  line-height: 1.05;
+  color: var(--bone);
+}
+.bk-quote em { color: var(--ink); }
+.bk-perks {
+  list-style: none;
+  padding: 0;
+  margin-top: 1.2rem;
+  display: grid;
+  gap: .5rem;
+  font-size: .86rem;
+  color: var(--bone-dim);
+}
+.bk-perks li { position: relative; padding-left: 1.3rem; }
+.bk-perks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .5em;
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: var(--brass);
+  box-shadow: 0 0 0 3px rgba(170,162,150,.2);
+}
+
+.bk-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 1.9rem 2.2rem 1.5rem;
+  overflow-y: auto;
+  max-height: 94dvh;
+}
+.bk-form h3 {
+  margin-top: .6rem;
+  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  line-height: 1.05;
+}
+.bk-form h3 em { color: var(--ink); }
+.bk-form h3::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin-top: 1.1rem;
+  background: linear-gradient(90deg, var(--brass), transparent);
+}
+
+.bk-fields { display: grid; gap: 1.05rem; margin: 1.2rem 0 1.3rem; }
+
+.bk-form .field { display: grid; gap: .55rem; border: 0; padding: 0; min-width: 0; }
+.bk-form .field > span,
+.bk-form legend {
+  padding: 0;
+  margin-bottom: .1rem;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.bk-form input[type="text"],
+.bk-form textarea {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--bone);
+  background: rgba(22,19,17,.55);
+  border: 1px solid rgba(238,232,221,.08);
+  border-radius: 10px;
+  padding: .8rem .95rem;
+  width: 100%;
+  resize: none;
+  transition: border-color .25s, background .25s, box-shadow .25s;
+}
+.bk-form input::placeholder, .bk-form textarea::placeholder { color: rgba(190,182,170,.42); }
+.bk-form input[type="text"]:focus,
+.bk-form textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: rgba(22,19,17,.85);
+  box-shadow: 0 0 0 4px rgba(170,162,150,.12);
+}
+.bk-form .invalid { border-color: rgba(142,43,35,.9) !important; box-shadow: 0 0 0 4px rgba(142,43,35,.18) !important; }
+
+/* Opciones en forma de botones */
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.bk-form .chip, .bk-form .size { display: block; font-weight: 400; }
+.chip, .size { position: relative; cursor: pointer; }
+.chip input, .size input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: inline-block;
+  padding: .48rem .9rem;
+  border: 1px solid rgba(238,232,221,.12);
+  border-radius: 999px;
+  font-size: .86rem;
+  color: var(--bone-dim);
+  background: rgba(22,19,17,.4);
+  transition: background .2s, border-color .2s, color .2s;
+}
+.chip:hover span { border-color: rgba(209,178,125,.6); color: var(--bone); }
+.chip input:checked + span {
+  background: rgba(209,178,125,.16);
+  border-color: var(--ink);
+  color: var(--bone);
+}
+.chip input:focus-visible + span, .size input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.size span {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .2rem;
+  height: 100%;
+  padding: .85rem .4rem .75rem;
+  border: 1px solid rgba(238,232,221,.12);
+  border-radius: 12px;
+  background: rgba(22,19,17,.4);
+  text-align: center;
+  transition: background .2s, border-color .2s;
+}
+.size b { font-size: .9rem; font-weight: 600; color: var(--bone); }
+.size small { font-size: .72rem; color: var(--bone-dim); }
+.size .dot {
+  display: grid;
+  place-items: center;
+  height: 1.7rem;
+  margin-bottom: .25rem;
+  font-style: normal;
+  font-family: var(--serif);
+  color: var(--brass-2);
+}
+.size .dot::before {
+  content: "";
+  border: 1.5px solid var(--brass);
+  border-radius: 50%;
+}
+.size .dot.s::before { width: .55rem; height: .55rem; }
+.size .dot.m::before { width: 1rem; height: 1rem; }
+.size .dot.l::before { width: 1.55rem; height: 1.55rem; }
+.size .dot.q::before { display: none; }
+.size .dot.q { font-size: 1.3rem; }
+.size:hover span { border-color: rgba(209,178,125,.6); }
+.size input:checked + span {
+  background: rgba(209,178,125,.16);
+  border-color: var(--ink);
+}
+.size input:checked + span .dot::before { background: rgba(209,178,125,.45); border-color: var(--ink); }
+
+.btn.wa { gap: .65rem; padding-block: 1.05rem; font-size: 1rem; box-shadow: 0 14px 30px -12px rgba(140,112,64,.55); }
+.btn.wa:hover { box-shadow: 0 18px 36px -12px rgba(140,112,64,.75); }
+.bk-hint { margin-top: .8rem; text-align: center; font-size: .78rem; color: rgba(190,182,170,.65); }
+.bk-form .dlg-note { margin-top: 1rem; }
+
+@media (max-width: 760px) {
+  .dlg.booking { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; border-radius: 0; border: 0; }
+  .bk { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); max-height: 100dvh; height: 100%; }
+  .bk-art { height: 22dvh; min-height: 0; }
+  .bk-art::after { background: linear-gradient(180deg, rgba(22,19,17,.15) 0%, rgba(30,27,24,1) 100%); }
+  .bk-art-copy { left: 1.3rem; right: 1.3rem; bottom: .6rem; }
+  .bk-quote { font-size: 1.35rem; }
+  .bk-perks { display: none; }
+  .bk-form { padding: 1.2rem 1.3rem 1.4rem; max-height: none; }
+  .sizes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bk-form .dlg-close { position: fixed; top: .8rem; right: .8rem; background: rgba(22,19,17,.6); color: var(--bone); }
+}
+.rm .bk-art img { animation: none; }
+
+.lightbox { width: auto; max-width: 94vw; background: var(--carbon); }
+.lb-body { position: relative; }
+.lightbox img { max-height: 84dvh; max-width: 94vw; width: auto; height: auto; }
+.lightbox p {
+  padding: .9rem 1.2rem 1.1rem;
+  font-size: .8rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+.lightbox .dlg-close { background: rgba(22,19,17,.6); color: var(--bone); }
+
+/* ---------- Pantallas verticales y celulares ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+  .layer.fitw {
+    top: auto;
+    bottom: -3%;
+    left: -10%;
+    width: 120%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Celulares parados: la mano más chica y arriba (la máquina sigue saliendo por el borde superior),
+   el monograma sobre el grip y el texto abajo, libre. La imagen (260vw) va centrada: la aguja queda en el medio. */
+@media (max-aspect-ratio: 3/4) {
+  #s1-mano {
+    top: -2dvh;
+    left: -80vw;
+    width: 260vw;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+  .hero-logo { top: calc(73vw - 2dvh); }
+}
+
+@media (max-width: 760px) {
+  /* Más liviano para celulares: sin mezclas de color sobre toda la pantalla */
+  .grain { mix-blend-mode: normal; opacity: .05; }
+  .btn.ghost { backdrop-filter: none; background: rgba(22,19,17,.6); }
+  .topbar { padding: .8rem 1rem; }
+  .wordmark { font-size: .8rem; letter-spacing: .22em; gap: .5rem; }
+  .wm-mark { height: 1.7rem; }
+  .topnav .ghost { display: none; }
+  .btn { padding: .62rem 1rem; font-size: .85rem; }
+  .topnav { gap: .45rem; }
+  .social-btn { width: 2.4rem; height: 2.4rem; backdrop-filter: none; background: rgba(22,19,17,.6); }
+
+  .copy, .pos-left, .pos-right, .pos-topleft {
+    left: 6vw;
+    right: 6vw;
+    top: auto;
+    bottom: 10dvh;
+    translate: none;
+    max-width: none;
+  }
+  .copy.pos-center { top: 50%; bottom: auto; translate: 0 -55%; }
+  .copy.final { left: 3vw; right: 3vw; width: auto; }
+  /* Velo propio del texto: queda por encima de las capas cercanas y por debajo de las letras */
+  .copy:not(.pos-center)::before {
+    content: "";
+    position: absolute;
+    inset: -22dvh -6vw -12dvh;
+    z-index: -1;
+    background: linear-gradient(0deg, rgba(15,13,12,.94) 0%, rgba(15,13,12,.82) 55%, rgba(15,13,12,0) 100%);
+    pointer-events: none;
+  }
+  .shade-left, .shade-right, .shade-right.strong, .shade-top {
+    background: linear-gradient(0deg, rgba(15,13,12,.9) 0%, rgba(15,13,12,.6) 38%, transparent 66%);
+  }
+  #s1 .shade-top { background: linear-gradient(180deg, rgba(15,13,12,.75) 0%, transparent 45%); }
+  .hero-logo, .logo-row, .copy.final h2.logo-row { gap: 3.2vw; font-size: clamp(.72rem, 3.4vw, 1.05rem); letter-spacing: .3em; }
+  .hl-word { margin-right: -.3em; }
+  .hl-mark { height: clamp(6rem, 30vw, 11rem); }
+  .copy.final h2.logo-row { font-size: clamp(.8rem, 3.9vw, 1.2rem); }
+  .final .hl-mark { height: clamp(6rem, 30vw, 11rem); }
+  .copy.final > .lema { font-size: .84rem; letter-spacing: .24em; padding-left: .24em; }
+  .divider svg { width: 1.3rem; height: 1.3rem; }
+  .hero-foot { bottom: 6dvh; }
+  .dlg .row { grid-template-columns: 1fr; }
+  .card:nth-of-type(odd)  { margin-bottom: 5dvh; }
+  .card:nth-of-type(even) { margin-top: 5dvh; }
+
+  /* Quién tatúa: el cuadro arriba, el texto abajo */
+  .art-photo { left: 50%; top: 10dvh; translate: -50% 0; height: 24dvh; padding: .45rem .45rem 0; }
+  .artist .copy { max-width: none; bottom: 6dvh; }
+  .artist .copy h2 { font-size: clamp(2rem, 9vw, 2.5rem); margin-top: 1dvh; }
+  .copy > p.art-p { margin-top: 1.4dvh; font-size: .9rem; line-height: 1.5; }
+  .copy > p.art-p + p.art-p { margin-top: .9dvh; }
+  .artist .tags { display: none; }
+  .art-photo figcaption { padding: .5rem 0 .55rem; font-size: .62rem; }
+  .art-mark { left: 50%; height: 70dvh; margin-top: -35dvh; translate: -50% 0; }
+  .tags { gap: .4rem; margin-top: 1.8dvh; }
+  .tags li { padding: .3rem .65rem; font-size: .72rem; }
+  .copy > p.firma { margin-top: 1.6dvh; font-size: .92rem; }
+
+  /* Preguntas: una sola columna; si no entra, la lista se desplaza adentro */
+  .faq-inner {
+    left: 6vw;
+    right: 6vw;
+    top: 10dvh;
+    bottom: 3dvh;
+    translate: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2dvh;
+    align-items: stretch;
+  }
+  .faq-head h2 { font-size: clamp(2rem, 9vw, 2.6rem); margin-top: 1dvh; }
+  .faq-text { margin-top: 1.2dvh; font-size: .92rem; }
+  .faq-head .btn { display: none; } /* WhatsApp ya está arriba, en el encabezado */
+  /* La lista mide lo que su contenido (no se estira hasta abajo): así el espacio vacío no atrapa el dedo
+     y el deslizamiento pasa a la página. Solo si una respuesta larga no entra, la lista scrollea sola. */
+  .faq-list { flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+  .faq-list::-webkit-scrollbar { display: none; }
+  .faq-list summary { font-size: 1.02rem; padding: .85rem 0; }
+  .faq-list details p { padding-right: 0; font-size: .92rem; }
+
+  /* Celular: después de la portada, todas las partes comparten el mismo fondo liso (sin la espalda ni el humo) */
+  #s6 .layer, #s6 .shade { display: none; }
+  #gal, #s6 {
+    background:
+      radial-gradient(ellipse 40% 50% at 22% 45%, rgba(209,178,125,.1), transparent 70%),
+      radial-gradient(ellipse 60% 70% at 80% 60%, rgba(68,61,54,.28), transparent 70%),
+      var(--carbon);
+  }
+  .topnav .btn { white-space: nowrap; }
+
+  /* Indicador: solo los puntos, pegados al borde */
+  .secnav { right: .15rem; }
+  .secnav button { padding: .38rem .3rem; }
+  .sn-dot { width: 6px; height: 6px; }
+}
+/* En pantallas táctiles no hay "pasar el mouse": el nombre solo aparece al cambiar de sección */
+@media (hover: none) {
+  .secnav button:hover .sn-label { opacity: 0; translate: 6px 0; }
+  .secnav.flash button[aria-current] .sn-label { opacity: 1; translate: 0 0; }
+}
+
+/* ---------- Vida ambiental ----------
+   Usan las propiedades sueltas rotate / translate / scale, que se suman al transform
+   que pone el scroll, así no se pisan. Se apagan con movimiento reducido y en capturas. */
+
+/* Portada: el humo se desplaza lento, la mano sostiene la máquina con un pulso mínimo, el halo late */
+:root:not(.rm):not(.shot) #s1-near { animation: drift 14s ease-in-out infinite alternate; }
+@keyframes drift { from { translate: -1.2% 0; scale: 1; } to { translate: 1.2% -1.6%; scale: 1.04; } }
+:root:not(.rm):not(.shot) #s1-mano { animation: grip 6s ease-in-out infinite alternate; }
+@keyframes grip { from { translate: 0 0; rotate: -.25deg; } to { translate: 0 -.6%; rotate: .3deg; } }
+:root:not(.rm):not(.shot) #s1-glow {
+  animation: lamp 9s ease-in-out infinite alternate, breathe 18s ease-in-out infinite alternate;
+}
+@keyframes lamp { from { opacity: .65; } to { opacity: 1; } }
+
+/* Fondos que respiran apenas */
+:root:not(.rm):not(.shot) #s1-bg,
+:root:not(.rm):not(.shot) #s2-bg,
+:root:not(.rm):not(.shot) #s3-bg,
+:root:not(.rm):not(.shot) #s4-bg,
+:root:not(.rm):not(.shot) #s6-bg { animation: breathe 18s ease-in-out infinite alternate; }
+@keyframes breathe { from { scale: 1; } to { scale: 1.025; translate: -.3% -.2%; } }
+
+/* La lámpara se balancea como un péndulo desde su brazo */
+:root:not(.rm):not(.shot) #s2-near { animation: pendulum 6.5s ease-in-out infinite alternate; }
+@keyframes pendulum { from { rotate: -1.1deg; } to { rotate: 1.2deg; } }
+
+/* Objetos cercanos que flotan muy poquito */
+:root:not(.rm):not(.shot) #s3-near { animation: float 8s ease-in-out infinite alternate; }
+:root:not(.rm):not(.shot) #s4-near { animation: hover 5s ease-in-out infinite alternate; }
+@keyframes float { from { translate: 0 0; rotate: 0deg; } to { translate: .4% -.6%; rotate: .5deg; } }
+@keyframes hover { from { translate: 0 .3%; rotate: -.4deg; } to { translate: -.3% -.5%; rotate: .5deg; } }
+
+/* El marco de la puerta del final respira al revés que el fondo: da profundidad */
+:root:not(.rm):not(.shot) #s6-near { animation: breathe-in 18s ease-in-out infinite alternate; }
+@keyframes breathe-in { from { scale: 1.02; } to { scale: 1; } }
+
+/* Brillo que recorre el monograma de la portada */
+:root:not(.rm):not(.shot) .hl-shine { opacity: 1; animation: shimmer 7s ease-in-out 1.6s infinite; }
+@keyframes shimmer { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0% 0; } }
+
+/* El botón principal de la última escena late suave */
+:root:not(.rm):not(.shot) .actions .btn:not(.ghost) { animation: beat 3.2s ease-in-out infinite; }
+@keyframes beat {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,248,236,0), 0 14px 30px -14px rgba(0,0,0,.8); }
+  50%      { box-shadow: 0 0 0 8px rgba(209,178,125,.16), 0 14px 30px -14px rgba(0,0,0,.95); }
+}
+
+/* ---------- Movimiento reducido ---------- */
+
+.rm .hero > * { animation: none; }
+.rm .strip {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: center;
+  gap: 2dvh 2vw;
+  padding: 10dvh 5vw 4dvh;
+  transform: none !important;
+}
+.rm .gal-intro { grid-column: span 1; }
+.rm .gal-intro h2 { font-size: clamp(2.4rem, min(5vw, 10dvh), 5rem); }
+.rm .card { width: min(100%, 30dvh); justify-self: center; margin: 0 !important; }
+.rm .card figcaption { display: none; }
+@media (max-width: 760px) {
+  .rm .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rm .gal-intro { grid-column: 1 / -1; }
+  .rm .gal-intro p:not(.eyebrow) { display: none; }
+}
+
+/* ---------- Modo captura (?screenshot=1) ---------- */
+
+.shot .hero > * { animation: none; }
+.shot .topbar { transition: none; }
+
+/* ---------- Versión liviana para celular ----------
+   Va al final para ganarle a las reglas de arriba. Sin animaciones continuas, partículas, grano ni
+   sombras difuminadas: el teléfono solo trabaja mientras la persona desliza. */
+@media (max-width: 760px) {
+  #s1-near, #s1-mano, #s1-bg, #s1-glow, .actions .btn { animation: none !important; }
+  .ambient, .grain, .hl-shine { display: none; }
+  .hl-mark img, .final .hl-mark img, .divider svg, .card-btn img, .card-btn:hover img { filter: none; }
+  .gallery { box-shadow: none; }
+  .card-btn { box-shadow: none; }
+  .card-btn img { width: 100%; margin-left: 0; will-change: auto; transition: none; }
+  .card { will-change: auto; }
+}
+/* La mano liviana es la mitad central de la foto: mitad de ancho, mismo tamaño y lugar en pantalla */
+@media (max-width: 760px) and (max-aspect-ratio: 3/4) {
+  #s1-mano { left: -15vw; width: 130vw; aspect-ratio: 8 / 9; }
+}
