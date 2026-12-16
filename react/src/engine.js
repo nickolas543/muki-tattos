@@ -146,7 +146,7 @@ export function createEngine() {
     { at: 99, nodes: [el('reserva')] },
   ];
   function loadImg(im) {
-    const src = (CORTA && im.dataset.srcCel) || im.dataset.src;
+    const src = im.dataset.src;
     if (!src) return Promise.resolve();
     delete im.dataset.src;
     im.src = src;
@@ -257,8 +257,6 @@ export function createEngine() {
         const x = -k(u, 8.35, 10.25, lin) * stripShift;
         put(E.strip, 'transform', `translate3d(${x.toFixed(1)}px, ${((1 - up) * 8).toFixed(2)}dvh, 0)`);
         for (let i = 0; i < cards.length; i++) {
-          // Celular: solo corre la tira; las fotos van quietas en su cuadro (mucho menos trabajo por cuadro)
-          if (CORTA) { put(cardImgs[i], 'transform', 'none'); put(cards[i], 'transform', 'none'); continue; }
           const n = clamp((cardCenters[i] + x - vw / 2) / vw, -1.2, 1.2);
           put(cardImgs[i], 'transform', `translate3d(${(-n * 7).toFixed(2)}%, 0, 0)`);
           put(cards[i], 'transform', `translate3d(0, ${(n * (i % 2 ? -3 : 3)).toFixed(2)}dvh, 0)`);
@@ -276,9 +274,7 @@ export function createEngine() {
     // Final: se abre en círculo; la cámara retrocede y el humo llega desde adelante
     on(S.s6, u > 12.15);
     if (u > 12.15) {
-      // Celular: el fondo es el mismo que el de Preguntas, alcanza con un fundido (el recorte en círculo es caro)
-      if (CORTA) { put(S.s6, 'clipPath', 'none'); put(S.s6, 'opacity', k(u, 12.2, 12.95).toFixed(3)); }
-      else reveal(S.s6, k(u, 12.2, 12.95), (t) => `circle(${(t * 120).toFixed(2)}% at 50% 48%)`);
+      reveal(S.s6, k(u, 12.2, 12.95), (t) => `circle(${(t * 120).toFixed(2)}% at 50% 48%)`);
       const t = k(u, 12.2, 13.9, out3);
       T(E.s6bg, 0, lerp(2, 0, t), lerp(1.22, 1.0, t), 0, 6);
       T(E.s6near, 0, 0, lerp(1.6, 1.0, t), 0, 22);
@@ -367,7 +363,7 @@ export function createEngine() {
       f: k(u, 12.9, 13.5, lin) * 0.7,
     });
     function tick(now) {
-      if (RM || destroyed || CORTA) { ctx.clearRect(0, 0, W, H); running = false; return; }
+      if (RM || destroyed) { ctx.clearRect(0, 0, W, H); running = false; return; }
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
       const lv = levels();
@@ -420,7 +416,7 @@ export function createEngine() {
       else running = false;
     }
     function wake() {
-      if (running || !W || RM || destroyed || CORTA) return; // en celular no hay partículas
+      if (running || !W || RM || destroyed) return;
       running = true;
       last = performance.now();
       requestAnimationFrame(tick);

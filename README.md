@@ -38,7 +38,7 @@ Phones get a shorter path: Cover, Works, FAQ and Contact.
 - **Custom animation engine** in plain JavaScript, with no animation libraries
 - **Section indicator** and smooth travel to any part of the page
 - **WhatsApp booking form** that writes the message for the client (idea, body area and size)
-- **Ambient details** on desktop: floating dust, moving smoke and a shine across the logo
+- **Ambient details**: floating dust, moving smoke and a shine across the logo
 - **Animation switch** so each visitor can turn motion off
 - **Link previews** with image, title and description for WhatsApp and social media
 - **Custom icons** for the browser tab and the phone home screen
@@ -47,10 +47,7 @@ Phones get a shorter path: Cover, Works, FAQ and Contact.
 
 - The HTML is pre-rendered at build time, so the content is there before the JavaScript runs
 - Images load in stages, following the order of the scroll
-- Phones get their own lightweight version:
-  - Smaller cover and gallery images, less than half the download size
-  - No continuous animations, particles or heavy shadows
-  - Desktop-only scenes are never downloaded
+- Phones get a shorter path, and desktop-only scenes are never downloaded there
 
 ## Tech stack
 

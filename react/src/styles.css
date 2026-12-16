@@ -1253,20 +1253,3 @@ em { font-style: italic; }
 
 .shot .hero > * { animation: none; }
 .shot .topbar { transition: none; }
-
-/* ---------- Versión liviana para celular ----------
-   Va al final para ganarle a las reglas de arriba. Sin animaciones continuas, partículas, grano ni
-   sombras difuminadas: el teléfono solo trabaja mientras la persona desliza. */
-@media (max-width: 760px) {
-  #s1-near, #s1-mano, #s1-bg, #s1-glow, .actions .btn { animation: none !important; }
-  .ambient, .grain, .hl-shine { display: none; }
-  .hl-mark img, .final .hl-mark img, .divider svg, .card-btn img, .card-btn:hover img { filter: none; }
-  .gallery { box-shadow: none; }
-  .card-btn { box-shadow: none; }
-  .card-btn img { width: 100%; margin-left: 0; will-change: auto; transition: none; }
-  .card { will-change: auto; }
-}
-/* La mano liviana es la mitad central de la foto: mitad de ancho, mismo tamaño y lugar en pantalla */
-@media (max-width: 760px) and (max-aspect-ratio: 3/4) {
-  #s1-mano { left: -15vw; width: 130vw; aspect-ratio: 8 / 9; }
-}

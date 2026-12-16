@@ -6,14 +6,6 @@ const Layer = ({ id, file, alt = '' }) => (
   <img className="layer" id={id} decoding="async" data-src={img(file)} alt={alt} />
 );
 
-// Portada: en celulares parados se baja una versión liviana (carpeta cel/, la arma scripts/preparar-celular.mjs)
-const Portada = ({ id, file, className = 'layer', ...rest }) => (
-  <picture>
-    <source media="(max-width: 760px) and (max-aspect-ratio: 3/4)" srcSet={img(`cel/${file}`)} />
-    <img className={className} id={id} src={img(file)} {...rest} />
-  </picture>
-);
-
 const Copy = ({ id, pos, eyebrow, titulo, resaltado, children }) => (
   <div className={`copy ${pos}`} id={id}>
     <p className="eyebrow">{eyebrow}</p>
@@ -35,9 +27,9 @@ export default function Stage({ openReserva, openTrabajo }) {
     <main className="stage" id="stage">
       {/* Escena 1: portada. La mano con la máquina, el monograma encima y humo adelante */}
       <section className="scene" id="s1" aria-label="Portada">
-        <Portada id="s1-bg" file={IMAGENES.s1.bg} alt="" fetchPriority="high" />
+        <img className="layer" id="s1-bg" src={img(IMAGENES.s1.bg)} alt="" fetchPriority="high" />
         <div className="layer glow" id="s1-glow" aria-hidden="true" />
-        <Portada id="s1-mano" file={IMAGENES.s1.mano} alt={E.s1.alt} fetchPriority="high" />
+        <img className="layer" id="s1-mano" src={img(IMAGENES.s1.mano)} alt={E.s1.alt} fetchPriority="high" />
         <div className="shade shade-top" />
         <div className="hero" id="hero">
           <h1 className="hero-logo" aria-label={`${MARCA.nombre} ${MARCA.resaltado}`}>
@@ -54,7 +46,7 @@ export default function Stage({ openReserva, openTrabajo }) {
             <p className="hero-sub">{E.s1.sub}</p>
           </div>
         </div>
-        <Portada id="s1-near" className="layer fitw smoke" file={IMAGENES.s1.near} alt="" />
+        <img className="layer fitw smoke" id="s1-near" src={img(IMAGENES.s1.near)} alt="" />
       </section>
 
       {/* Escena 2: el estudio */}
@@ -94,7 +86,7 @@ export default function Stage({ openReserva, openTrabajo }) {
           {TRABAJOS.map((t) => (
             <figure className="card" key={t.id}>
               <button type="button" className="card-btn" onClick={() => openTrabajo(t)}>
-                <img data-src={img(t.mini)} data-src-cel={img(`cel/${t.id}.jpg`)} data-full={img(t.full)} decoding="async" alt={t.alt} />
+                <img data-src={img(t.mini)} data-full={img(t.full)} decoding="async" alt={t.alt} />
               </button>
               <figcaption>{t.cap}</figcaption>
             </figure>
